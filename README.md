@@ -1,146 +1,305 @@
-# DravidianCodeMix 2026: Multilingual and Code-Mixed Text Classification
+# DravidianCodeMix 2026: Multilingual and Code-Mixed Language Understanding
 
-This repository contains the implementation for three NLP classification tasks associated with the [DravidianCodeMix competition on Codabench](https://www.codabench.org/competitions/15232/).
+**Hierarchical Hate Speech Detection, Multi-Task Hope Speech Analysis, and Kannada Hate Speech Classification**
 
-The approach uses multilingual Transformer encoders, task-specific classification heads, class-weighted training, validation-based model selection, and ensemble strategies to improve classification performance on code-mixed and regional-language social media text.
+[![Competition](https://img.shields.io/badge/CodaBench-DravidianCodeMix%202026-blue)](https://www.codabench.org/competitions/15232/)
+[![Research](https://img.shields.io/badge/Research-Multilingual%20NLP-purple)](https://www.codabench.org/competitions/15232/)
+[![Languages](https://img.shields.io/badge/Languages-Tamil%20%7C%20Kannada%20%7C%20Code--Mixed-green)](https://www.codabench.org/competitions/15232/)
+[![Models](https://img.shields.io/badge/Models-XLM--R%20%7C%20MuRIL%20%7C%20mBERT-orange)](https://huggingface.co/)
 
-## Tasks
+## 1. Research Overview
+
+The growing presence of multilingual and code-mixed communication on digital platforms introduces significant challenges for automated natural language understanding. In multilingual communities, users frequently combine regional languages with English, employ non-standard transliteration, and express opinions through culturally dependent linguistic constructions.
+
+These characteristics complicate conventional text classification, particularly in tasks involving hate speech, gender-related language, and expressions of hope.
+
+This repository presents our experimental framework developed for the **DravidianCodeMix 2026 shared-task competition**, hosted on CodaBench.
+
+The study investigates multilingual Transformer-based approaches for three complementary natural language processing problems:
+
+1. Hierarchical gender-aware Tamil hate speech detection.
+2. Multi-task hope speech detection.
+3. Binary Kannada hate speech detection.
+
+The experimental framework explores pretrained multilingual representations, task-specific classification heads, class-weighted optimization, validation-driven model selection, and ensemble learning.
+
+The central objective is to investigate how multilingual contextual representations and task-specific learning strategies can support reliable classification in Dravidian-language and code-mixed social media text.
+
+## 2. Shared Task Description
 
 ### Task 1: Hierarchical Gender-Aware Tamil Hate Speech Detection
 
-A hierarchical multi-level classification approach for Tamil text.
+This task addresses the identification of hate speech in Tamil text through a hierarchical multi-level classification framework.
 
-- Processes user-generated Tamil text with code-mixed expressions.
-- Predicts labels across five hierarchical levels.
-- Uses a Transformer encoder with separate classification heads for the label hierarchy.
-- Incorporates hierarchical loss weighting and label normalization.
-- Evaluates individual models and ensemble predictions.
+Unlike conventional flat classification, the task requires predictions across five hierarchical label levels.
+
+**Methodological approach:**
+- Tamil text normalization and preprocessing.
+- Multilingual Transformer-based contextual representations.
+- Separate classification heads for hierarchical prediction levels.
+- Hierarchical loss weighting.
+- Label normalization and consistency-aware prediction.
+- Comparison of individual models and ensemble strategies.
+
+The hierarchical architecture enables the model to learn task-specific representations while maintaining separate prediction objectives for different levels of the label structure.
 
 ### Task 2: Multi-Task Hope Speech Detection
 
-A multi-task learning approach for hope speech analysis.
+This task investigates hope speech classification through a shared-encoder multi-task learning framework.
 
-- Predicts two targets: `tone` and `hope_type`.
-- Shares a multilingual Transformer encoder between both classification tasks.
-- Uses task-specific output heads and configurable loss weights.
-- Compares different loss-weight configurations.
-- Evaluates individual models and ensembles for each target.
+Two related prediction targets are considered:
+
+- `tone`
+- `hope_type`
+
+A shared multilingual Transformer encoder extracts contextual representations, which are subsequently processed by separate task-specific classification heads.
+
+**Methodological approach:**
+- Shared multilingual text representation.
+- Task-specific classification layers.
+- Configurable loss-weight combinations.
+- Joint optimization of both prediction objectives.
+- Independent evaluation of each target.
+- Ensemble-based prediction analysis.
+
+The multi-task architecture explores whether shared linguistic representations can support related classification objectives while preserving task-specific prediction capabilities.
 
 ### Task 3: Binary Kannada Hate Speech Detection
 
-A binary text classification approach for Kannada social media text.
+This task focuses on identifying hate speech in Kannada social media text through binary classification.
 
-- Classifies text into `Hate` and `Not-hate`.
-- Uses a multilingual Transformer encoder with mean pooling and a classification head.
-- Supports class-weighted loss and threshold optimization.
-- Compares individual models and ensemble strategies.
+The prediction categories are:
 
-## Methodology
+- `Hate`
+- `Not-hate`
 
-The general workflow is:
+**Methodological approach:**
+- Kannada text normalization.
+- Multilingual Transformer-based contextual encoding.
+- Mean pooling for sentence-level representation.
+- Binary classification head.
+- Class-weighted loss optimization.
+- Validation-based decision threshold optimization.
+- Individual model and ensemble comparison.
 
-1. Load the training, validation, and test datasets.
-2. Normalize Unicode text and clean URLs, HTML tags, mentions, repeated characters, and punctuation.
-3. Normalize task-specific labels and encode them for training.
-4. Tokenize text using the selected pretrained Transformer tokenizer.
-5. Fine-tune multilingual Transformer models for each task.
-6. Evaluate validation predictions using macro-F1 and other classification metrics.
-7. Compare individual models and ensemble strategies.
-8. Generate predictions and save submission files for the respective tasks.
-9. Perform error analysis on labeled data.
+The task investigates the effectiveness of multilingual pretrained representations for binary hate speech identification in a regional language setting.
 
-## Models
+## 3. Proposed Experimental Framework
 
-The notebook defines the following pretrained model registry:
+The experimental framework follows a task-oriented architecture in which preprocessing, representation learning, optimization, and prediction are configured independently for each classification objective.
 
-| Model | Hugging Face model identifier |
-|---|---|
-| XLM-RoBERTa Base | `xlm-roberta-base` |
-| MuRIL Base | `google/muril-base-cased` |
-| Multilingual BERT | `bert-base-multilingual-cased` |
-| Distil Multilingual BERT | `distilbert-base-multilingual-cased` |
-| XLM-RoBERTa Large | `xlm-roberta-large` |
+### 3.1 Text Preprocessing
 
-The default training configuration uses XLM-RoBERTa Base, MuRIL Base, and Multilingual BERT. Other models are available in the registry and can be selected by modifying the configuration.
+The preprocessing pipeline addresses linguistic variability commonly observed in social media text.
 
-## Training Configuration
+The implemented operations include:
 
-The task-specific configurations in the notebook use the following common settings:
+- Unicode normalization.
+- URL removal.
+- HTML tag cleaning.
+- Mention and noise removal.
+- Repeated-character normalization.
+- Punctuation handling.
+- Task-specific label normalization.
 
-| Parameter | Value |
+Preprocessing is designed to reduce irrelevant textual variation while retaining linguistic information necessary for classification.
+
+### 3.2 Multilingual Transformer Representations
+
+The experiments investigate pretrained Transformer architectures with multilingual and regional-language representation capabilities.
+
+| Model | Model Identifier | Experimental Role |
+|---|---|---|
+| XLM-RoBERTa Base | `xlm-roberta-base` | Multilingual contextual encoding |
+| MuRIL Base | `google/muril-base-cased` | Indian-language representation |
+| Multilingual BERT | `bert-base-multilingual-cased` | Multilingual contextual encoding |
+| Distil Multilingual BERT | `distilbert-base-multilingual-cased` | Lightweight contextual encoding |
+| XLM-RoBERTa Large | `xlm-roberta-large` | Higher-capacity alternative |
+
+The default training configuration primarily uses XLM-RoBERTa Base, MuRIL Base, and Multilingual BERT. Additional architectures are available in the model registry.
+
+### 3.3 Task-Specific Classification Architectures
+
+The framework adopts different classification architectures according to the prediction requirements.
+
+| Task | Architecture | Prediction Structure |
+|---|---|---|
+| Task 1 | Transformer with hierarchical classification heads | Five hierarchical levels |
+| Task 2 | Shared Transformer encoder with separate output heads | Tone and hope type |
+| Task 3 | Transformer with mean pooling and classification head | Binary classification |
+
+This task-specific design avoids imposing a single classification structure across problems with different output requirements.
+
+### 3.4 Optimization and Training
+
+The experiments use class-weighted cross-entropy to address potential class imbalance and improve learning across underrepresented categories.
+
+The common training configuration is summarized below.
+
+| Hyperparameter | Configuration |
 |---|---:|
-| Maximum sequence length | 192 tokens |
+| Maximum sequence length | 192 |
 | Training batch size | 8 |
 | Evaluation batch size | 16 |
-| Gradient accumulation steps | 4 |
+| Gradient accumulation | 4 |
 | Maximum epochs | 5 |
 | Learning rate | 2e-5 |
 | Weight decay | 0.01 |
 | Dropout | 0.1 |
-| Learning-rate scheduler | Linear |
+| Scheduler | Linear |
 | Loss function | Weighted cross-entropy |
 | Early stopping patience | 2 |
 | Random seed | 42 |
 
-Mixed-precision training is enabled when CUDA is available. Gradient checkpointing, gradient clipping, checkpoint saving, and memory management are used to support model training.
+Mixed-precision training is enabled when CUDA is available. Gradient checkpointing, gradient clipping, checkpoint management, and memory optimization are incorporated to support computationally efficient experimentation.
 
-## Ensemble Strategies
+## 4. Ensemble Learning Strategies
 
-The notebook compares multiple prediction strategies, including:
+In addition to individual Transformer models, the framework investigates ensemble-based classification to combine complementary prediction distributions.
 
-- Hard voting
-- Uniform soft voting
-- Rank averaging
-- Logit averaging
-- Optimized weighted soft voting
-- Individual model predictions
+The following strategies are implemented:
 
-For binary Kannada hate speech detection, validation-based threshold optimization is also implemented. The selected strategy depends on the task and validation results.
+1. Hard voting.
+2. Uniform soft voting.
+3. Rank averaging.
+4. Logit averaging.
+5. Optimized weighted soft voting.
+6. Individual model prediction.
 
-## Evaluation
+The selection of ensemble configurations is performed using validation predictions.
 
-The notebook supports the following evaluation methods:
+For binary Kannada hate speech detection, the framework additionally incorporates validation-based decision threshold optimization.
 
-- Macro-F1 score
-- Accuracy
-- Precision and recall
-- Per-class classification reports
-- Confusion matrices
-- Training and validation loss curves
-- Prediction confidence analysis
-- Misclassification and error-pattern analysis
+The ensemble strategy is selected according to the task-specific validation performance rather than assuming that a single combination is optimal across all tasks.
 
-Macro-F1 is used for model comparison and validation-based selection. Final performance should be reported using the actual evaluation results obtained from the notebook or official competition leaderboard.
+## 5. Evaluation Framework
 
+The experimental evaluation considers multiple classification metrics to examine overall performance and class-wise prediction behaviour.
 
-## Requirements
+| Metric | Purpose |
+|---|---|
+| Macro-F1 | Evaluate performance across classes |
+| Accuracy | Measure overall classification correctness |
+| Precision | Assess positive prediction reliability |
+| Recall | Measure identification of relevant instances |
+| Confusion Matrix | Examine class-wise prediction patterns |
 
-The notebook uses Python and the following main libraries:
+Additional analysis includes:
 
-- PyTorch
-- Transformers
-- NumPy
-- Pandas
-- scikit-learn
-- Matplotlib
-- Seaborn
-- Optuna (optional)
+- Per-class classification reports.
+- Training and validation loss curves.
+- Prediction confidence analysis.
+- Misclassification analysis.
+- Error-pattern investigation.
 
-Install the main dependencies using:
+Macro-F1 is used for model comparison and validation-based model selection.
+
+Final performance should be reported separately for each task using the official competition evaluation results.
+
+## 6. Repository Structure
+
+```text
+DravidianCodeMix-2026/
+│
+├── DravidianCodeMix.ipynb
+│
+└── README.md
+```
+
+| File | Description |
+|---|---|
+| `DravidianCodeMix.ipynb` | Complete experimental notebook containing preprocessing, model configurations, training, validation, ensemble evaluation, and prediction generation |
+| `README.md` | Research overview and project documentation |
+
+## 7. Implementation and Reproducibility
+
+The experimental implementation uses Python and the PyTorch and Hugging Face ecosystems.
+
+### Environment Setup
+
+Create a Python environment:
+
+```bash
+conda create -n dravidian_nlp python=3.10
+conda activate dravidian_nlp
+```
+
+Install the principal dependencies:
 
 ```bash
 pip install torch transformers numpy pandas scikit-learn matplotlib seaborn optuna
 ```
 
-The exact PyTorch installation command may depend on your operating system and CUDA version.
+The PyTorch installation should be selected according to the available CUDA environment.
 
+### Running the Experiments
 
+Clone the repository:
 
-## Competition
+```bash
+git clone https://github.com/rachanabn20/DravidianCodeMix-2026.git
+```
 
-- **Platform:** [Codabench](https://www.codabench.org/competitions/15232/)
-- **Project:** DravidianCodeMix 2026
-- **Tasks covered:** Hierarchical Tamil hate speech detection, multi-task hope speech detection, and binary Kannada hate speech detection.
+Navigate to the project directory:
 
+```bash
+cd DravidianCodeMix-2026
+```
 
-Add a license file before redistributing the code. Ensure that the code, pretrained model checkpoints, and datasets comply with their respective licenses and competition policies.
+Launch the notebook:
+
+```bash
+jupyter notebook DravidianCodeMix.ipynb
+```
+
+Alternatively, the notebook can be executed using Google Colab.
+
+Prepare the competition datasets according to the official task specifications, configure the relevant dataset paths, and execute the notebook cells sequentially.
+
+The implementation generates task-specific predictions and supports the preparation of submission files for the respective classification tasks.
+
+## 8. Research Contributions
+
+The experimental study investigates several important aspects of multilingual and code-mixed text classification.
+
+**Hierarchical Classification:** Investigation of multi-level prediction architectures for gender-aware Tamil hate speech detection.
+
+**Multi-Task Learning:** Exploration of shared contextual representations for simultaneous hope speech tone and type prediction.
+
+**Regional Language Understanding:** Application of multilingual Transformer architectures to Kannada hate speech identification.
+
+**Class-Imbalance Handling:** Investigation of weighted loss optimization for classification tasks with potentially imbalanced label distributions.
+
+**Ensemble Learning:** Comparative evaluation of voting, rank aggregation, logit averaging, and validation-optimized weighted combinations.
+
+**Validation-Driven Model Selection:** Use of validation performance to select model configurations, ensemble strategies, and binary decision thresholds.
+
+Together, these experiments provide a unified framework for investigating different classification paradigms across Dravidian-language social media text.
+
+## 9. Limitations and Future Research Directions
+
+Although multilingual pretrained models provide useful contextual representations, code-mixed language classification remains challenging due to:
+
+- Non-standard transliteration and spelling variation.
+- Intra-sentential language switching.
+- Cultural and contextual ambiguity.
+- Uneven representation of regional languages in pretrained corpora.
+- Hierarchical label dependencies.
+- Class imbalance and annotation subjectivity.
+
+Future investigations may explore language-specific pretraining, cross-lingual transfer, hierarchical consistency constraints, calibration techniques, and more robust multilingual ensemble architectures.
+
+## 10. Acknowledgements
+
+We acknowledge the organizers of the DravidianCodeMix 2026 competition for providing the shared-task framework and evaluation platform.
+
+We also acknowledge the developers and research communities behind XLM-RoBERTa, MuRIL, Multilingual BERT, PyTorch, and Hugging Face Transformers.
+
+## 11. Official Resources
+
+- **Competition:** https://www.codabench.org/competitions/15232/
+- **GitHub Repository:** https://github.com/rachanabn20/DravidianCodeMix-2026
+
+---
+
+**Research Areas:** Dravidian NLP · Code-Mixed Language Processing · Hate Speech Detection · Hope Speech Detection · Hierarchical Classification · Multi-Task Learning · Multilingual Transformers · Ensemble Learning
